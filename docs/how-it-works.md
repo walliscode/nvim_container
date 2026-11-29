@@ -54,6 +54,9 @@ function start_container(user):
             1. env NAME_BINARY_PATH, if set (a full path; if it is missing, the executable is missing)
             2. each search directory in the personal config, in order
             3. PATH
+        if found: run NAME --version (failure = "found but will not run")
+        prepend the resolved directory to vim.env.PATH
+        :checkhealth reports NAME, its version, and where it was found
 ```
 
 ```mermaid
