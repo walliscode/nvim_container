@@ -79,6 +79,7 @@ function build_and_test(name = "nvim-container", context = "."):
     fail if the git tree has uncommitted changes            # tagged builds must be reproducible
     VERSIONED = name + ":" + nvim_version + "-" + git_sha
     build CANDIDATE from context             # fail (and remove candidate) if the build fails
+    build GIT_TEST = CANDIDATE + git        # adds git, used only by the gitsigns check; fail if the build fails
     if run(image = CANDIDATE) passes:
         tag CANDIDATE as name:latest and VERSIONED
         remove CANDIDATE tag
@@ -126,7 +127,7 @@ Each check is a function named `check_*` in `tests/checks/`. It returns 0 for pa
 | `startup.sh` | `check_nvim_starts_on_internal_network` | Neovim starts and reports v0.12.6 |
 | `plugins.sh` | `check_<plugin>_loads`, `check_<plugin>_is_pinned` (one pair per plugin) | each vendored plugin loads from `pack/vendor/start` and is pinned to a full commit in the Dockerfile |
 | `plugins.sh` | `check_only_the_six_plugins_are_vendored`, `check_no_plugin_manager_runs_at_startup` | exactly the reviewed six are vendored, and no plugin manager loads |
-| `plugins.sh` | `check_git_is_installed_for_gitsigns`, `check_startup_prints_no_errors` | git is on PATH, and headless startup prints nothing (gitsigns aborts with a message when git is missing). Ticket 17 replaces the git check; ticket 16 makes start-up report missing executables instead of failing |
+| `plugins.sh` | `check_git_is_not_bundled_by_default`, `check_startup_reports_only_the_git_notice` | git is not on PATH in the default image, and headless start-up prints nothing or only the git notice |
 | `mounts.sh` | `check_work_is_writable` | the container user can write to `/work` |
 | `navigation.sh` | `check_telescope_finds_project_files_offline`, `check_gitsigns_shows_changed_line_offline`, `check_gitsigns_is_detached_when_git_is_missing` | Telescope lists a fixture file in `/work`, gitsigns reports a changed line offline, and gitsigns stays detached with git missing |
 | `network.sh` | `check_internet_is_unreachable` | a public IP cannot be reached |

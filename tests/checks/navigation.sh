@@ -25,9 +25,11 @@ check_telescope_finds_project_files_offline() {
 }
 
 check_gitsigns_shows_changed_line_offline() {
-  local dir out
+  local dir out tag
+  tag="${NVIM_GIT_TEST_IMAGE:-}"
+  [[ -n "$tag" ]] || { echo "NVIM_GIT_TEST_IMAGE is not set; run tests/build-and-test.sh, which builds the git test image" >&2; return 1; }
   dir=$(fixture_repo)
-  out=$(project_in_container "$dir" "nvim --headless -c 'edit /work/README.md' -c \"lua vim.wait(10000, function() local d = vim.b.gitsigns_status_dict; return d ~= nil and (d.changed or 0) > 0 end); io.write(tostring((vim.b.gitsigns_status_dict or {}).changed or 0))\" -c 'qa!' 2>&1")
+  out=$(docker run --rm --network "$NETWORK" -v "$dir:/work" --entrypoint sh "$tag" -c "nvim --headless -c 'edit /work/README.md' -c \"lua vim.wait(10000, function() local d = vim.b.gitsigns_status_dict; return d ~= nil and (d.changed or 0) > 0 end); io.write(tostring((vim.b.gitsigns_status_dict or {}).changed or 0))\" -c 'qa!' 2>&1")
   rm -rf "$dir"
   [[ "$out" == "1" ]] \
     || { echo "gitsigns did not report the changed line, got: $out" >&2; return 1; }
