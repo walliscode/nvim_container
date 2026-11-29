@@ -51,3 +51,15 @@ _Avoid_: Optional plugin, future plugin
 **Language package**:
 The language server and Treesitter parser set for one language, baked into the image.
 _Avoid_: Language support, LSP bundle
+
+**Bundled git**:
+git included in the image at build time. It is opted in by a line in the Dockerfile, and is off by default.
+_Avoid_: Built-in git, shipped git
+
+**External git**:
+git not included in the image. The container finds it at run time from `GIT_BINARY` or the personal config.
+_Avoid_: Host git, mounted git
+
+**Requirement**:
+An executable or plugin Neovim needs for a feature. Missing requirements are reported at start-up, and the feature stays disabled.
+_Avoid_: Dependency check, prerequisite
