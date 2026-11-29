@@ -50,7 +50,10 @@ function start_container(user):
             if the executable or plugin is missing:
                 report it in the start-up notice and in :checkhealth, with its fix step
                 disable the features that need it
-        git is looked up from GIT_BINARY, then the path file in /work/.nvim/
+        each required executable NAME is found in this order:
+            1. env NAME_BINARY_PATH, if set (a full path; if it is missing, the executable is missing)
+            2. each search directory in the personal config, in order
+            3. PATH
 ```
 
 ```mermaid
@@ -120,7 +123,7 @@ Each check is a function named `check_*` in `tests/checks/`. It returns 0 for pa
 | `startup.sh` | `check_nvim_starts_on_internal_network` | Neovim starts and reports v0.12.6 |
 | `plugins.sh` | `check_<plugin>_loads`, `check_<plugin>_is_pinned` (one pair per plugin) | each vendored plugin loads from `pack/vendor/start` and is pinned to a full commit in the Dockerfile |
 | `plugins.sh` | `check_only_the_six_plugins_are_vendored`, `check_no_plugin_manager_runs_at_startup` | exactly the reviewed six are vendored, and no plugin manager loads |
-| `plugins.sh` | `check_git_is_installed_for_gitsigns`, `check_startup_prints_no_errors` | git is on PATH, and headless startup prints nothing (gitsigns aborts with a message when git is missing) |
+| `plugins.sh` | `check_git_is_installed_for_gitsigns`, `check_startup_prints_no_errors` | git is on PATH, and headless startup prints nothing (gitsigns aborts with a message when git is missing). Ticket 17 replaces the git check; ticket 16 makes start-up report missing executables instead of failing |
 | `mounts.sh` | `check_work_is_writable` | the container user can write to `/work` |
 | `network.sh` | `check_internet_is_unreachable` | a public IP cannot be reached |
 
