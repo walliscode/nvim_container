@@ -79,6 +79,7 @@ function build_and_test(name = "nvim-container", context = "."):
     fail if the git tree has uncommitted changes            # tagged builds must be reproducible
     VERSIONED = name + ":" + nvim_version + "-" + git_sha
     build CANDIDATE from context             # fail (and remove candidate) if the build fails
+    build GIT_TEST = CANDIDATE + git        # adds git, used only by the gitsigns check; fail if the build fails
     if run(image = CANDIDATE) passes:
         tag CANDIDATE as name:latest and VERSIONED
         remove CANDIDATE tag

@@ -41,7 +41,7 @@ check_git_is_not_bundled_by_default() {
 check_startup_reports_only_the_git_notice() {
   local out
   out=$(in_container "nvim --headless -c 'qa!' 2>&1") || { echo "nvim failed at startup" >&2; return 1; }
-  [[ -z "$out" || "$out" == "git not found;"* ]] \
+  [[ -z "$out" || "$out" == "git not found; searched:"*"Needed by gitsigns.nvim."* ]] \
     || { echo "startup printed something other than the git notice: $out" >&2; return 1; }
 }
 

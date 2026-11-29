@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs every check in tests/checks/ against the image in NVIM_TEST_IMAGE on a temporary internal network. Removes the network afterwards. Never builds or deletes an image.
+# Runs every check in tests/checks/ against the image in NVIM_TEST_IMAGE on a temporary internal network. The gitsigns check uses the image in NVIM_GIT_TEST_IMAGE. Removes the network afterwards. Never builds or deletes an image.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
