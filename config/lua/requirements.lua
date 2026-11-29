@@ -164,7 +164,8 @@ end
 
 -- Called from init.lua at start-up. Adds found executables to PATH, and warns about everything else.
 function M.startup()
-  for _, result in ipairs(M.check()) do
+  M.results = M.check()
+  for _, result in ipairs(M.results) do
     if result.entry.kind == "executable" and result.status == "ok" then
       -- fnamemodify(path, ":h") gives the directory part of a path. ".." joins it onto PATH.
       vim.env.PATH = vim.fn.fnamemodify(result.path, ":h") .. ":" .. vim.env.PATH
@@ -173,6 +174,16 @@ function M.startup()
       vim.notify(M.describe(result), vim.log.levels.WARN)
     end
   end
+end
+
+-- True when the named requirement passed at start-up. Features call this to decide whether to run.
+function M.available(name)
+  for _, result in ipairs(M.results or {}) do
+    if result.name == name then
+      return result.status == "ok"
+    end
+  end
+  return false
 end
 
 return M

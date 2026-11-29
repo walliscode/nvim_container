@@ -13,3 +13,4 @@ vim.opt.ignorecase = true
 vim.opt.smartcase = true
 -- Checks required executables and plugins, and prints a notice for anything missing.
 require("requirements").startup()
+require("navigation").setup()
