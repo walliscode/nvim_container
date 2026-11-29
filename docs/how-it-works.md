@@ -45,6 +45,12 @@ function start_container(user):
     nvim loads:
         1. core init.lua                    # baked into the image
         2. /work/.nvim/init.lua if present  # personal overrides, loaded last
+    then checks requirements:
+        for each entry in the requirements table:
+            if the executable or plugin is missing:
+                report it in the start-up notice and in :checkhealth, with its fix step
+                disable the features that need it
+        git is looked up from GIT_BINARY, then the path file in /work/.nvim/
 ```
 
 ```mermaid
