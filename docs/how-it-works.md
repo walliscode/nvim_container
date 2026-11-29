@@ -128,6 +128,7 @@ Each check is a function named `check_*` in `tests/checks/`. It returns 0 for pa
 | `plugins.sh` | `check_only_the_six_plugins_are_vendored`, `check_no_plugin_manager_runs_at_startup` | exactly the reviewed six are vendored, and no plugin manager loads |
 | `plugins.sh` | `check_git_is_installed_for_gitsigns`, `check_startup_prints_no_errors` | git is on PATH, and headless startup prints nothing (gitsigns aborts with a message when git is missing). Ticket 17 replaces the git check; ticket 16 makes start-up report missing executables instead of failing |
 | `mounts.sh` | `check_work_is_writable` | the container user can write to `/work` |
+| `navigation.sh` | `check_telescope_finds_project_files_offline`, `check_gitsigns_shows_changed_line_offline`, `check_gitsigns_is_detached_when_git_is_missing` | Telescope lists a fixture file in `/work`, gitsigns reports a changed line offline, and gitsigns stays detached with git missing |
 | `network.sh` | `check_internet_is_unreachable` | a public IP cannot be reached |
 
 ```text

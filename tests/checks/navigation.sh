@@ -40,4 +40,6 @@ check_gitsigns_is_detached_when_git_is_missing() {
   rm -rf "$dir"
   [[ "$out" == *detached* ]] \
     || { echo "gitsigns attached although git is missing: $out" >&2; return 1; }
+  [[ "$out" == *"git not found"* ]] \
+    || { echo "the notice does not name git: $out" >&2; return 1; }
 }

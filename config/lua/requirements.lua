@@ -177,6 +177,7 @@ function M.startup()
 end
 
 -- True when the named requirement passed at start-up. Features call this to decide whether to run.
+-- `M.results or {}` means "use M.results, or an empty list if it is nil". Before startup, nothing is available.
 function M.available(name)
   for _, result in ipairs(M.results or {}) do
     if result.name == name then
