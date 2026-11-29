@@ -31,15 +31,18 @@ check_telescope_is_pinned() { plugin_pinned TELESCOPE_REV telescope.nvim; }
 check_gitsigns_loads() { plugin_loads gitsigns gitsigns.nvim; }
 check_gitsigns_is_pinned() { plugin_pinned GITSIGNS_REV gitsigns.nvim; }
 
-check_git_is_installed_for_gitsigns() {
-  in_container 'command -v git' >/dev/null 2>&1 \
-    || { echo "git is not on PATH; gitsigns aborts setup without it" >&2; return 1; }
+check_git_is_not_bundled_by_default() {
+  if in_container 'command -v git' >/dev/null 2>&1; then
+    echo "git is bundled in the default image" >&2
+    return 1
+  fi
 }
 
-check_startup_prints_no_errors() {
+check_startup_reports_only_the_git_notice() {
   local out
   out=$(in_container "nvim --headless -c 'qa!' 2>&1") || { echo "nvim failed at startup" >&2; return 1; }
-  [[ -z "$out" ]] || { echo "startup printed errors: $out" >&2; return 1; }
+  [[ -z "$out" || "$out" == "git not found;"* ]] \
+    || { echo "startup printed something other than the git notice: $out" >&2; return 1; }
 }
 
 check_only_the_six_plugins_are_vendored() {

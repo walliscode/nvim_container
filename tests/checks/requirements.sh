@@ -7,6 +7,10 @@ health_output() {
   in_container "${1:+$1 }nvim --headless -c \"lua vim.cmd('checkhealth requirements'); vim.fn.writefile(vim.api.nvim_buf_get_lines(0, 0, -1, false), '/tmp/health.txt')\" -c 'qa!' >/dev/null 2>&1; cat /tmp/health.txt"
 }
 
+git_fixture() {
+  echo "mkdir -p $1 && printf '#!/bin/sh\necho git version 2.39.5\n' > $1/git && chmod +x $1/git"
+}
+
 check_missing_executable_is_reported_and_nvim_starts() {
   local out
   out=$(startup_output GIT_BINARY_PATH=/nonexistent/git) || { echo "nvim did not start with git missing: $out" >&2; return 1; }
@@ -23,14 +27,15 @@ check_missing_executable_lists_searched_paths() {
 
 check_override_to_missing_file_has_no_fallback() {
   local out
-  out=$(in_container "GIT_BINARY_PATH=/nonexistent/git nvim --headless -c \"lua io.write(require('requirements').find('git').path and 'found' or 'missing')\" -c 'qa!' 2>&1")
+  out=$(in_container "$(git_fixture /tmp/fxa) && GIT_BINARY_PATH=/nonexistent/git nvim --headless -c \"lua io.write(require('requirements').find('git').path and 'found' or 'missing')\" -c 'qa!' 2>&1")
   [[ "$out" == *missing* ]] \
     || { echo "a missing override fell back to another source: $out" >&2; return 1; }
 }
 
 check_valid_override_is_found_silently() {
   local out
-  out=$(startup_output GIT_BINARY_PATH=/usr/bin/git) || { echo "nvim did not start with a valid override: $out" >&2; return 1; }
+  out=$(in_container "$(git_fixture /tmp/fxb) && GIT_BINARY_PATH=/tmp/fxb/git nvim --headless -c 'qa!' 2>&1") \
+    || { echo "nvim did not start with a valid override: $out" >&2; return 1; }
   [[ -z "$out" ]] || { echo "a valid override still printed: $out" >&2; return 1; }
 }
 
@@ -43,21 +48,21 @@ check_executable_that_will_not_run_is_reported() {
 
 check_search_directory_is_checked_before_path() {
   local out
-  out=$(in_container "mkdir -p /tmp/fx && printf '#!/bin/sh\necho fixture\n' > /tmp/fx/git && chmod +x /tmp/fx/git && nvim --headless -c \"lua vim.g.executable_search_dirs = {'/tmp/fx'}; local r = require('requirements').find('git'); io.write(r.path .. ' ' .. r.source)\" -c 'qa!' 2>&1")
+  out=$(in_container "$(git_fixture /tmp/fx) && $(git_fixture /tmp/fxp) && PATH=/tmp/fxp:/opt/nvim/bin:/usr/bin:/bin nvim --headless -c \"lua vim.g.executable_search_dirs = {'/tmp/fx'}; local r = require('requirements').find('git'); io.write(r.path .. ' ' .. r.source)\" -c 'qa!' 2>&1")
   [[ "$out" == "/tmp/fx/git search" ]] \
     || { echo "expected the search directory to win over PATH, got: $out" >&2; return 1; }
 }
 
 check_path_is_the_final_fallback() {
   local out
-  out=$(in_container "nvim --headless -c \"lua local r = require('requirements').find('git'); io.write(r.path .. ' ' .. r.source)\" -c 'qa!' 2>&1")
-  [[ "$out" == "/usr/bin/git path" ]] \
+  out=$(in_container "$(git_fixture /tmp/fxq) && PATH=/tmp/fxq:/opt/nvim/bin:/usr/bin:/bin nvim --headless -c \"lua local r = require('requirements').find('git'); io.write(r.path .. ' ' .. r.source)\" -c 'qa!' 2>&1")
+  [[ "$out" == "/tmp/fxq/git path" ]] \
     || { echo "expected PATH as the final fallback, got: $out" >&2; return 1; }
 }
 
 check_found_executable_directory_is_on_path() {
   local out
-  out=$(in_container "mkdir -p /tmp/fx2 && printf '#!/bin/sh\necho fixture\n' > /tmp/fx2/git && chmod +x /tmp/fx2/git && GIT_BINARY_PATH=/tmp/fx2/git nvim --headless -c \"lua io.write(vim.fn.exepath('git'))\" -c 'qa!' 2>&1")
+  out=$(in_container "$(git_fixture /tmp/fx2) && GIT_BINARY_PATH=/tmp/fx2/git nvim --headless -c \"lua io.write(vim.fn.exepath('git'))\" -c 'qa!' 2>&1")
   [[ "$out" == "/tmp/fx2/git" ]] \
     || { echo "a found executable's directory is not on PATH, exepath gave: $out" >&2; return 1; }
 }
@@ -71,7 +76,7 @@ check_missing_plugin_is_reported() {
 
 check_checkhealth_reports_version_and_source() {
   local out
-  out=$(health_output)
+  out=$(in_container "$(git_fixture /tmp/fxh) && PATH=/tmp/fxh:/opt/nvim/bin:/usr/bin:/bin nvim --headless -c \"lua vim.cmd('checkhealth requirements'); vim.fn.writefile(vim.api.nvim_buf_get_lines(0, 0, -1, false), '/tmp/health.txt')\" -c 'qa!' >/dev/null 2>&1; cat /tmp/health.txt")
   [[ "$out" == *"git version"*"PATH"* && "$out" == *"gitsigns.nvim loaded"* ]] \
     || { echo ":checkhealth requirements does not show the executable, its source, and the plugins: $out" >&2; return 1; }
 }
