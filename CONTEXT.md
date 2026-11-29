@@ -52,14 +52,22 @@ _Avoid_: Optional plugin, future plugin
 The language server and Treesitter parser set for one language, baked into the image.
 _Avoid_: Language support, LSP bundle
 
-**Bundled git**:
-git included in the image at build time. It is opted in by a line in the Dockerfile, and is off by default.
-_Avoid_: Built-in git, shipped git
+**Bundled executable**:
+An executable included in the image at build time. It is opted in by a line in the Dockerfile, and is off by default.
+_Avoid_: Built-in executable, shipped executable
 
-**External git**:
-git not included in the image. The container finds it at run time from `GIT_BINARY` or the personal config.
-_Avoid_: Host git, mounted git
+**External executable**:
+An executable not included in the image. The container finds it at run time, from a path override, a search directory, or PATH.
+_Avoid_: Host executable, mounted executable
 
 **Requirement**:
 An executable or plugin Neovim needs for a feature. Missing requirements are reported at start-up, and the feature stays disabled.
 _Avoid_: Dependency check, prerequisite
+
+**Search directory**:
+A directory listed in the personal config that Neovim checks for required executables, in order. It is a container path, so it must be mounted to be useful.
+_Avoid_: Bin path, lookup path
+
+**Path override**:
+An environment variable, `<NAME>_BINARY_PATH`, that gives the full path to one required executable. If set, it is the only source checked for that executable.
+_Avoid_: Binary override, path variable
