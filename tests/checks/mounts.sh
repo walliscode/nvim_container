@@ -18,12 +18,14 @@ check_work_files_are_owned_by_host_user() {
 }
 
 check_core_config_is_read_only() {
-  local out
-  out=$(docker run --rm --network "$NETWORK" --user 1000:1000 \
-    --entrypoint sh "$TEST_IMAGE" -c \
-    'touch /home/dev/.config/nvim/probe 2>&1 && echo WRITABLE; touch /home/dev/.config/nvim/pack/vendor/start/probe 2>&1 && echo WRITABLE; echo checked' 2>&1)
-  [[ "$out" != *WRITABLE* && "$out" == *checked* ]] \
-    || { echo "core config is writable by the container user: $out" >&2; return 1; }
+  local path
+  for path in /home/dev/.config/nvim/init.lua /home/dev/.config/nvim/probe /home/dev/.config/nvim/pack/vendor/start/probe; do
+    if docker run --rm --network "$NETWORK" --user 1000:1000 \
+      --entrypoint sh "$TEST_IMAGE" -c "touch $path" >/dev/null 2>&1; then
+      echo "core config path is writable by the container user: $path" >&2
+      return 1
+    fi
+  done
 }
 
 check_yank_sends_osc52() {
