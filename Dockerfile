@@ -51,7 +51,7 @@ ENV PATH="/opt/nvim/bin:${PATH}"
 
 RUN useradd --create-home --uid 1000 --shell /bin/bash dev \
  && mkdir /work && chown dev:dev /work
-COPY --chown=dev:dev config/ /home/dev/.config/nvim/
+COPY config/ /home/dev/.config/nvim/
 COPY --from=fetch /opt/plugins/ /home/dev/.config/nvim/pack/vendor/start/
 
 USER dev

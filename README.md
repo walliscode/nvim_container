@@ -55,6 +55,9 @@ docker run -it --rm --network nvim-internal \
 - `--user "$(id -u):$(id -g)"` makes files you create owned by your host user.
   Without it, they are owned by uid 1000.
 
+Yanking text sends it to your terminal's clipboard through OSC 52, so it works
+inside the container without a clipboard tool. Your terminal must support OSC 52.
+
 To open a specific file, add it after the image name:
 
 ```sh
