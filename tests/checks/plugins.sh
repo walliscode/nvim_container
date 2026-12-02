@@ -38,11 +38,12 @@ check_git_is_not_bundled_by_default() {
   fi
 }
 
-check_startup_reports_only_the_git_notice() {
-  local out
+check_startup_reports_only_the_git_and_clangd_notices() {
+  local out unexpected
   out=$(in_container "nvim --headless -c 'qa!' 2>&1") || { echo "nvim failed at startup" >&2; return 1; }
-  [[ -z "$out" || "$out" == "git not found; searched:"*"Needed by gitsigns.nvim."* ]] \
-    || { echo "startup printed something other than the git notice: $out" >&2; return 1; }
+  unexpected=$(printf '%s\n' "$out" | grep -v -E '^(git|clangd) not found; searched:.*Needed by' | grep -v '^$' || true)
+  [[ -z "$unexpected" ]] \
+    || { echo "startup printed something other than the git and clangd notices: $unexpected" >&2; return 1; }
 }
 
 check_only_the_six_plugins_are_vendored() {

@@ -12,6 +12,12 @@ M.entries = {
     fix = "Bundle git in the Dockerfile, or set GIT_BINARY_PATH to a full path of a runnable git.",
     needed_by = { "gitsigns.nvim" },
   },
+  {
+    kind = "executable",
+    name = "clangd",
+    fix = "Mount clangd into the container and set CLANGD_BINARY_PATH to its full path, or put it in a search directory.",
+    needed_by = { "nvim-lspconfig" },
+  },
   { kind = "plugin", name = "plenary.nvim", module = "plenary.path", fix = "Rebuild the image with the vendored plugins." },
   { kind = "plugin", name = "nvim-lspconfig", module = "lspconfig", fix = "Rebuild the image with the vendored plugins." },
   { kind = "plugin", name = "nvim-cmp", module = "cmp", fix = "Rebuild the image with the vendored plugins." },
