@@ -96,18 +96,19 @@ without clangd.
 
 ### Host config
 
-Set host tool paths once in `~/.config/nvim-container/config` (or the file named by
-`NVIM_CONTAINER_CONFIG`), so you don't need flags each time:
+Tool paths live in the personal drive, so they go with you to any machine. Put them in
+`<drive>/.nvim/tools.conf`, for example `~/user/yourname/.nvim/tools.conf`:
 
 ```text
-DRIVE=~/user/yourname
 GIT=/usr/bin/git
 CLANGD=/opt/tools/clangd
 ```
 
-`GIT` and `CLANGD` are host paths. Each is mounted read-only into the container and
-its `*_BINARY_PATH` is set. Empty values are ignored. Command-line options override the
-file. Run `tests/run_script_test.sh` to check the script.
+Each is a path on the machine you run from. It is mounted read-only into the container,
+and its `*_BINARY_PATH` is set. Empty values are ignored. Machine settings go in
+`~/.config/nvim-container/config`, for example `DRIVE=~/user/yourname`, with optional
+`NETWORK` and `IMAGE`. Command-line options override both files. Run
+`tests/run_script_test.sh` to check the script.
 
 ### Personal config
 

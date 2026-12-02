@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs Neovim in the container with your personal drive mounted at /work, on the internal network.
-# Settings come from a config file; command-line options override it. Any arguments after the options are files to open.
-# Use --print to show the docker command without running it.
+# Host tool paths come from the drive, so they follow you between machines. Machine settings come from a host config file.
+# Any arguments after the options are files to open. Use --print to show the docker command without running it.
 set -euo pipefail
 
 config="${NVIM_CONTAINER_CONFIG:-$HOME/.config/nvim-container/config}"
@@ -10,12 +10,13 @@ usage() {
   cat <<'EOF'
 Usage: bin/nvim-container [options] [file ...]
 
-Settings are read from $NVIM_CONTAINER_CONFIG or ~/.config/nvim-container/config.
-Lines are KEY=value. Keys: DRIVE, NETWORK, IMAGE, GIT, CLANGD.
-GIT and CLANGD are host paths to executables. Each is mounted read-only into the container.
-Empty values are ignored.
+Machine settings are read from $NVIM_CONTAINER_CONFIG or ~/.config/nvim-container/config.
+Keys: DRIVE, NETWORK, IMAGE. Lines are KEY=value. Empty values are ignored.
 
-Options (override the config file):
+Tool paths are read from tools.conf in the personal drive (<drive>/.nvim/tools.conf).
+Keys: GIT, CLANGD. Each is a host path to an executable, mounted read-only into the container.
+
+Options (override the files):
   --drive DIR       personal drive on the host
   --clangd PATH     clangd binary on the host
   --network NAME    internal Docker network (created if missing)
@@ -29,7 +30,15 @@ drive=""
 network="nvim-internal"
 image="nvim-container:latest"
 print_only=no
+cli_clangd=""
 declare -A tools=()
+
+trim() {
+  local v=$1
+  v="${v#"${v%%[![:space:]]*}"}"
+  v="${v%"${v##*[![:space:]]}"}"
+  printf '%s' "$v"
+}
 
 load_config() {
   [[ -f "$config" ]] || return 0
@@ -37,17 +46,33 @@ load_config() {
   while IFS='=' read -r key value || [[ -n "$key" ]]; do
     key="${key// /}"
     [[ -z "$key" || "$key" == \#* ]] && continue
-    value="${value#"${value%%[![:space:]]*}"}"
-    value="${value%"${value##*[![:space:]]}"}"
+    value=$(trim "$value")
     value="${value/#\~/$HOME}"
     case "$key" in
       DRIVE) [[ -n "$value" ]] && drive="$value" ;;
       NETWORK) [[ -n "$value" ]] && network="$value" ;;
       IMAGE) [[ -n "$value" ]] && image="$value" ;;
-      GIT|CLANGD) [[ -n "$value" ]] && tools[${key,,}]="$value" ;;
+      GIT|CLANGD) echo "$key belongs in tools.conf in the personal drive, not in $config" >&2; exit 2 ;;
       *) echo "unknown setting in $config: $key" >&2; exit 2 ;;
     esac
   done < "$config"
+  return 0
+}
+
+load_tools() {
+  local file=$1 key value
+  [[ -f "$file" ]] || return 0
+  while IFS='=' read -r key value || [[ -n "$key" ]]; do
+    key="${key// /}"
+    [[ -z "$key" || "$key" == \#* ]] && continue
+    value=$(trim "$value")
+    value="${value/#\~/$HOME}"
+    case "$key" in
+      GIT|CLANGD)
+        [[ -n "$value" ]] && tools[${key,,}]="$value" ;;
+      *) echo "unknown tool in $file: $key" >&2; exit 2 ;;
+    esac
+  done < "$file"
   return 0
 }
 
@@ -56,7 +81,7 @@ load_config
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --drive) drive="${2:?--drive needs a directory}"; shift 2 ;;
-    --clangd) tools[clangd]="${2:?--clangd needs a path}"; shift 2 ;;
+    --clangd) cli_clangd="${2:?--clangd needs a path}"; shift 2 ;;
     --network) network="${2:?--network needs a name}"; shift 2 ;;
     --image) image="${2:?--image needs a tag}"; shift 2 ;;
     --print) print_only=yes; shift ;;
@@ -73,11 +98,14 @@ if [[ -z "$drive" ]]; then
 fi
 [[ -d "$drive" ]] || { echo "personal drive not found: $drive" >&2; exit 1; }
 
+load_tools "$drive/.nvim/tools.conf"
+[[ -n "$cli_clangd" ]] && tools[clangd]="$cli_clangd"
+
 args=(run -it --rm --network "$network" --user "$(id -u):$(id -g)" -v "$drive:/work")
 
 for name in "${!tools[@]}"; do
   host=${tools[$name]}
-  [[ -x "$host" && ! -d "$host" ]] || { echo "$name is not an executable file: $host" >&2; exit 1; }
+  [[ -x "$host" && ! -d "$host" ]] || { echo "$name is not an executable file on this machine: $host" >&2; exit 1; }
   upper=${name^^}
   args+=(-v "$(readlink -f "$host"):/opt/tools/$name:ro" -e "${upper}_BINARY_PATH=/opt/tools/$name")
 done
