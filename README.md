@@ -94,6 +94,21 @@ Without it, Neovim starts and reports clangd as missing in the start-up notice
 and in `:checkhealth requirements`. The C and C++ parsers are in the image and work
 without clangd.
 
+### Host config
+
+Set host tool paths once in `~/.config/nvim-container/config` (or the file named by
+`NVIM_CONTAINER_CONFIG`), so you don't need flags each time:
+
+```text
+DRIVE=~/user/yourname
+GIT=/usr/bin/git
+CLANGD=/opt/tools/clangd
+```
+
+`GIT` and `CLANGD` are host paths. Each is mounted read-only into the container and
+its `*_BINARY_PATH` is set. Empty values are ignored. Command-line options override the
+file. Run `tests/run_script_test.sh` to check the script.
+
 ### Personal config
 
 Your personal config lives in `/work/.nvim/` on the personal drive. If
