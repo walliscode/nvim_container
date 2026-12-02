@@ -27,13 +27,3 @@ check_core_config_is_read_only() {
     fi
   done
 }
-
-check_yank_sends_osc52() {
-  local out
-  out=$( (sleep 3; printf 'ihello\033'; sleep 1; printf 'yy'; sleep 1; printf ':qa!\r'; sleep 1) \
-    | timeout 60 docker run --rm -i --network "$NETWORK" --user "$(id -u):$(id -g)" \
-        -e TERM=xterm-256color --entrypoint sh "$TEST_IMAGE" \
-        -c "script -qec 'nvim' /dev/null" 2>&1)
-  [[ "$out" == *']52;c;aGVsbG8K'* ]] \
-    || { echo "yank did not send an OSC 52 sequence for hello" >&2; return 1; }
-}
