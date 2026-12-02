@@ -49,7 +49,7 @@ A plugin on the reviewed list that is not in the image yet and would be added th
 _Avoid_: Optional plugin, future plugin
 
 **Language package**:
-The language server and Treesitter parser set for one language, baked into the image.
+The Treesitter parser set for one language, baked into the image. Its language server is an external executable.
 _Avoid_: Language support, LSP bundle
 
 **Bundled executable**:

@@ -5,7 +5,7 @@ FROM debian:bookworm-slim AS fetch
 ARG NVIM_VERSION=0.12.6
 ARG NVIM_SHA256=474430d53e6264f6d6dd18db42d6dc9df3a1b56ca9e88a325bbf860e1a811d87
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates curl git \
+ && apt-get install -y --no-install-recommends ca-certificates curl git gcc libc6-dev \
  && rm -rf /var/lib/apt/lists/*
 RUN curl -fsSL -o /tmp/nvim.tar.gz \
       "https://github.com/neovim/neovim/releases/download/v${NVIM_VERSION}/nvim-linux-x86_64.tar.gz" \
@@ -45,6 +45,20 @@ RUN git init -q /opt/plugins/gitsigns.nvim \
  && git -C /opt/plugins/gitsigns.nvim checkout -q FETCH_HEAD \
  && rm -rf /opt/plugins/gitsigns.nvim/.git
 
+ARG TS_C_REV=f3202ac4f1041e0b0a2b908147d5dd0e951da7b1
+ARG TS_CPP_REV=c009222808634c1014f82438d4883753516a2c24
+RUN mkdir -p /opt/parser \
+ && git init -q /opt/grammars/tree-sitter-c \
+ && git -C /opt/grammars/tree-sitter-c fetch -q --depth 1 https://github.com/tree-sitter-grammars/tree-sitter-c.git "${TS_C_REV}" \
+ && git -C /opt/grammars/tree-sitter-c checkout -q FETCH_HEAD \
+ && cc -shared -fPIC -I/opt/grammars/tree-sitter-c/src /opt/grammars/tree-sitter-c/src/parser.c $(ls /opt/grammars/tree-sitter-c/src/scanner.c 2>/dev/null) -o /opt/parser/c.so
+RUN git init -q /opt/grammars/tree-sitter-cpp \
+ && git -C /opt/grammars/tree-sitter-cpp fetch -q --depth 1 https://github.com/tree-sitter/tree-sitter-cpp.git "${TS_CPP_REV}" \
+ && git -C /opt/grammars/tree-sitter-cpp checkout -q FETCH_HEAD \
+ && cc -shared -fPIC -I/opt/grammars/tree-sitter-cpp/src /opt/grammars/tree-sitter-cpp/src/parser.c /opt/grammars/tree-sitter-cpp/src/scanner.c -o /opt/parser/cpp.so \
+ && mkdir -p /opt/queries/cpp \
+ && cp /opt/grammars/tree-sitter-cpp/queries/highlights.scm /opt/queries/cpp/highlights.scm
+
 FROM debian:bookworm-slim
 COPY --from=fetch /opt/nvim /opt/nvim
 ENV PATH="/opt/nvim/bin:${PATH}"
@@ -53,6 +67,8 @@ RUN useradd --create-home --uid 1000 --shell /bin/bash dev \
  && mkdir /work && chown dev:dev /work
 COPY config/ /home/dev/.config/nvim/
 COPY --from=fetch /opt/plugins/ /home/dev/.config/nvim/pack/vendor/start/
+COPY --from=fetch /opt/parser/ /home/dev/.config/nvim/parser/
+COPY --from=fetch /opt/queries/ /home/dev/.config/nvim/queries/
 
 USER dev
 WORKDIR /work

@@ -62,6 +62,23 @@ docker run -it --rm --network nvim-internal --user "$(id -u):$(id -g)" \
   -v "$HOME/user/${COMPANY_USER_NAME}":/work nvim-container:latest src/main.c
 ```
 
+### C/C++ language server (clangd)
+
+clangd is not part of the image. Put a clangd binary on the target host, mount it
+read-only, then point `CLANGD_BINARY_PATH` at it:
+
+```sh
+docker run -it --rm --network nvim-internal --user "$(id -u):$(id -g)" \
+  -v "$HOME/user/${COMPANY_USER_NAME}":/work \
+  -v /opt/tools/clangd:/opt/tools/clangd:ro \
+  -e CLANGD_BINARY_PATH=/opt/tools/clangd \
+  nvim-container:latest
+```
+
+Without it, Neovim starts and reports clangd as missing in the start-up notice
+and in `:checkhealth requirements`. The C and C++ parsers are in the image and work
+without clangd.
+
 ### Moving the image into the air gap
 
 On the build host:
