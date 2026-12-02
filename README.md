@@ -94,6 +94,14 @@ Without it, Neovim starts and reports clangd as missing in the start-up notice
 and in `:checkhealth requirements`. The C and C++ parsers are in the image and work
 without clangd.
 
+### Personal config
+
+Your personal config lives in `/work/.nvim/` on the personal drive. If
+`/work/.nvim/init.lua` exists, it loads after the core options and before the
+requirements check, so it can change any setting or mapping, and set
+`vim.g.executable_search_dirs`. Plugins in `/work/.nvim/pack/*/start/` load after the
+core plugins. With no `/work/.nvim/`, the core config runs unchanged.
+
 ### Moving the image into the air gap
 
 On the build host:
