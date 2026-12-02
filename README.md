@@ -38,6 +38,21 @@ docker network create --internal nvim-internal
 
 ### Starting Neovim in the container
 
+The quickest way is the helper script, which fills in the network, user and drive
+mount for you:
+
+```sh
+bin/nvim-container                      # open Neovim in /work
+bin/nvim-container src/main.c           # open a file
+bin/nvim-container --clangd /opt/tools/clangd   # with C/C++ support
+bin/nvim-container --print              # show the docker command without running it
+```
+
+Run it from the repo, or give the full path. It creates the internal network if it is
+missing, and it reads the drive from `COMPANY_USER_NAME` unless you pass `--drive DIR`.
+
+The full `docker run` command is below if you want to run it yourself.
+
 Run this with your personal drive mounted. Your drive lives at
 `user/${COMPANY_USER_NAME}` on the host:
 

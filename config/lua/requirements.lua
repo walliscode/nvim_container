@@ -20,7 +20,6 @@ M.entries = {
   },
   { kind = "plugin", name = "plenary.nvim", module = "plenary.path", fix = "Rebuild the image with the vendored plugins." },
   { kind = "plugin", name = "nvim-lspconfig", module = "lspconfig", fix = "Rebuild the image with the vendored plugins." },
-  { kind = "plugin", name = "nvim-cmp", module = "cmp", fix = "Rebuild the image with the vendored plugins." },
   { kind = "plugin", name = "nvim-treesitter", module = "nvim-treesitter", fix = "Rebuild the image with the vendored plugins." },
   { kind = "plugin", name = "telescope.nvim", module = "telescope", fix = "Rebuild the image with the vendored plugins." },
   { kind = "plugin", name = "gitsigns.nvim", module = "gitsigns", fix = "Rebuild the image with the vendored plugins." },

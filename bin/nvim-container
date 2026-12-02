@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Runs Neovim in the container with your personal drive mounted at /work, on the internal network.
+# Any arguments after the options are files to open. Use --print to show the docker command without running it.
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: bin/nvim-container [options] [file ...]
+
+Options:
+  --drive DIR       personal drive on the host (default: $HOME/user/$COMPANY_USER_NAME)
+  --clangd PATH     clangd binary on the host, mounted read-only for C/C++ support
+  --network NAME    internal Docker network (default: nvim-internal, created if missing)
+  --image TAG       image to run (default: nvim-container:latest)
+  --print           print the docker command instead of running it
+  -h, --help        show this help
+EOF
+}
+
+drive=""
+clangd=""
+network="nvim-internal"
+image="nvim-container:latest"
+print_only=no
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --drive) drive="${2:?--drive needs a directory}"; shift 2 ;;
+    --clangd) clangd="${2:?--clangd needs a path}"; shift 2 ;;
+    --network) network="${2:?--network needs a name}"; shift 2 ;;
+    --image) image="${2:?--image needs a tag}"; shift 2 ;;
+    --print) print_only=yes; shift ;;
+    -h|--help) usage; exit 0 ;;
+    --) shift; break ;;
+    -*) echo "unknown option: $1" >&2; usage >&2; exit 2 ;;
+    *) break ;;
+  esac
+done
+
+if [[ -z "$drive" ]]; then
+  [[ -n "${COMPANY_USER_NAME:-}" ]] || { echo "set COMPANY_USER_NAME or pass --drive DIR" >&2; exit 2; }
+  drive="$HOME/user/$COMPANY_USER_NAME"
+fi
+[[ -d "$drive" ]] || { echo "personal drive not found: $drive" >&2; exit 1; }
+
+args=(run -it --rm --network "$network" --user "$(id -u):$(id -g)" -v "$drive:/work")
+
+if [[ -n "$clangd" ]]; then
+  [[ -x "$clangd" ]] || { echo "clangd is not an executable file: $clangd" >&2; exit 1; }
+  clangd_abs=$(readlink -f "$clangd")
+  args+=(-v "$clangd_abs:/opt/tools/clangd:ro" -e CLANGD_BINARY_PATH=/opt/tools/clangd)
+fi
+
+args+=("$image" "$@")
+
+if [[ "$print_only" == yes ]]; then
+  printf 'docker'
+  printf ' %q' "${args[@]}"
+  printf '\n'
+  exit 0
+fi
+
+if ! docker network inspect "$network" >/dev/null 2>&1; then
+  docker network create --internal "$network" >/dev/null
+  echo "created internal network $network" >&2
+fi
+
+exec docker "${args[@]}"

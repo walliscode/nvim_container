@@ -16,7 +16,6 @@ RUN curl -fsSL -o /tmp/nvim.tar.gz \
 
 ARG PLENARY_REV=74b06c6c75e4eeb3108ec01852001636d85a932b
 ARG LSPCONFIG_REV=76f4cafc49677a34dc8ad8142b773d78ab4a041e
-ARG CMP_REV=fe29aba4117227a6df637bc41e4b4fb4e98864a0
 ARG TREESITTER_REV=52773f0d13a0c11d0c3ef33c14ab6ecc1c17148b
 ARG TELESCOPE_REV=1e1bab730218eaf97fce743be3f56e51075928ac
 ARG GITSIGNS_REV=166c03131e6a3528f692dd89f37668d991f17baa
@@ -28,10 +27,6 @@ RUN git init -q /opt/plugins/nvim-lspconfig \
  && git -C /opt/plugins/nvim-lspconfig fetch -q --depth 1 https://github.com/neovim/nvim-lspconfig.git "${LSPCONFIG_REV}" \
  && git -C /opt/plugins/nvim-lspconfig checkout -q FETCH_HEAD \
  && rm -rf /opt/plugins/nvim-lspconfig/.git
-RUN git init -q /opt/plugins/nvim-cmp \
- && git -C /opt/plugins/nvim-cmp fetch -q --depth 1 https://github.com/hrsh7th/nvim-cmp.git "${CMP_REV}" \
- && git -C /opt/plugins/nvim-cmp checkout -q FETCH_HEAD \
- && rm -rf /opt/plugins/nvim-cmp/.git
 RUN git init -q /opt/plugins/nvim-treesitter \
  && git -C /opt/plugins/nvim-treesitter fetch -q --depth 1 https://github.com/nvim-treesitter/nvim-treesitter.git "${TREESITTER_REV}" \
  && git -C /opt/plugins/nvim-treesitter checkout -q FETCH_HEAD \
