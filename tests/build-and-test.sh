@@ -26,10 +26,10 @@ echo "==> Building candidate image $CANDIDATE"
 docker build -t "$CANDIDATE" "$CONTEXT" || { echo "FAIL: image build" >&2; remove_candidate; exit 1; }
 
 echo "==> Building git test image $GIT_TEST (adds git to the candidate for the gitsigns check only)"
-docker build -t "$GIT_TEST" - <<DOCKERFILE || { echo "FAIL: git test image build (needs network access to apt)" >&2; remove_candidate; exit 1; }
+docker build -t "$GIT_TEST" - <<DOCKERFILE || { echo "FAIL: git test image build (needs network access to pacman)" >&2; remove_candidate; exit 1; }
 FROM $CANDIDATE
 USER root
-RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
+RUN pacman -Syu --noconfirm --needed git && pacman -Scc --noconfirm
 USER dev
 DOCKERFILE
 
