@@ -10,3 +10,13 @@ check_nvim_starts_on_internal_network() {
   [[ "$version" == "$NVIM_VERSION" ]] \
     || { echo "expected Neovim v$NVIM_VERSION, got: $version" >&2; return 1; }
 }
+
+check_image_base_is_arch_linux() {
+  in_container 'test -f /etc/arch-release' >/dev/null 2>&1 \
+    || { echo "the image base is not Arch Linux" >&2; return 1; }
+}
+
+check_image_provides_libraries_for_host_git() {
+  in_container 'test -e /usr/lib/libz-ng.so.2 && test -e /usr/lib/libpcre2-8.so.0' >/dev/null 2>&1 \
+    || { echo "the image is missing libraries that a host git needs (libz-ng, libpcre2)" >&2; return 1; }
+}
