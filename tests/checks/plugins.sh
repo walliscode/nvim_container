@@ -19,9 +19,6 @@ check_plenary_is_pinned() { plugin_pinned PLENARY_REV plenary.nvim; }
 check_lspconfig_loads() { plugin_loads lspconfig nvim-lspconfig; }
 check_lspconfig_is_pinned() { plugin_pinned LSPCONFIG_REV nvim-lspconfig; }
 
-check_cmp_loads() { plugin_loads cmp nvim-cmp; }
-check_cmp_is_pinned() { plugin_pinned CMP_REV nvim-cmp; }
-
 check_treesitter_loads() { plugin_loads nvim-treesitter nvim-treesitter; }
 check_treesitter_is_pinned() { plugin_pinned TREESITTER_REV nvim-treesitter; }
 
@@ -46,12 +43,12 @@ check_startup_reports_only_the_git_and_clangd_notices() {
     || { echo "startup printed something other than the git and clangd notices: $unexpected" >&2; return 1; }
 }
 
-check_only_the_six_plugins_are_vendored() {
+check_only_the_five_plugins_are_vendored() {
   local expected actual
-  expected=$(printf '%s\n' gitsigns.nvim nvim-cmp nvim-lspconfig nvim-treesitter plenary.nvim telescope.nvim | sort)
+  expected=$(printf '%s\n' gitsigns.nvim nvim-lspconfig nvim-treesitter plenary.nvim telescope.nvim | sort)
   actual=$(in_container "ls $PLUGIN_DIR" | sort)
   [[ "$actual" == "$expected" ]] \
-    || { echo "vendored plugins differ from the reviewed six:" >&2; echo "$actual" >&2; return 1; }
+    || { echo "vendored plugins differ from the reviewed five:" >&2; echo "$actual" >&2; return 1; }
 }
 
 check_no_plugin_manager_runs_at_startup() {
